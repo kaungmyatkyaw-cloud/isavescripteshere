@@ -19,5 +19,6 @@ Sales Consolidated: https://docs.google.com/spreadsheets/d/1hUO0tE_lGGrJzzCHOrfG
 
 ---
 
-Shared Scripts:
+Shared Scripts: https://github.com/kaungmyatkyaw-cloud/isavescripteshere
+
 
