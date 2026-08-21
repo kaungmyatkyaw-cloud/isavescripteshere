@@ -1,0 +1,185 @@
+// ==========================================
+// DAS Database - Data Warehouse Core Schema
+// Updated based on active Python ETL pipelines
+// ==========================================
+
+// 1. CONFORMED DIMENSIONS
+Table dim_business_unit {
+  business_code varchar [pk]
+  bu_name varchar [not null]
+  business_group_id varchar
+  is_active boolean [default: true]
+}
+
+Table dim_product_category {
+  category_code varchar [pk]
+  category_name varchar [not null]
+  parent_category_code varchar
+  sort_order int
+}
+
+Table dim_uom {
+  uom_code varchar [pk]
+  uom_name varchar [not null]
+  uom_type varchar
+}
+
+// 2. MASTER DATA & MAPPING
+Table map_product_sku {
+  das_native_product_id bigint [pk]
+  business_code varchar [pk]
+  dw_sku varchar [not null]
+  base_uom varchar
+  conversion_factor decimal [not null, default: 1.0]
+  category_name varchar
+}
+
+Table dim_customer {
+  customer_id bigint [pk]
+  customer_name varchar [not null]
+  is_intercompany boolean [default: false]
+  intercompany_bu_code varchar
+}
+
+Table dim_supplier {
+  supplier_id bigint [pk]
+  supplier_name varchar [not null]
+  is_intercompany boolean [default: false]
+  intercompany_bu_code varchar
+}
+
+// 3. FACT TABLES
+Table fact_sales {
+  id bigint [pk, increment] // Surrogate PK for Pandas replace
+  transaction_id bigint
+  business_code varchar
+  transaction_date datetime [not null]
+  
+  product_id bigint
+  line_item_name varchar
+  dw_sku varchar
+  product_name varchar
+  category_name varchar
+  
+  customer_id bigint
+  sales_channel varchar
+  
+  quantity decimal [not null]
+  unit_rate decimal [not null]
+  line_total_revenue decimal [not null]
+  line_cogs decimal [not null]
+  line_gross_profit decimal [not null]
+  
+  created_at timestamp
+}
+
+Table fact_purchases {
+  id bigint [pk, increment] // Surrogate PK for Pandas replace
+  bill_id bigint
+  business_code varchar
+  bill_date datetime [not null]
+  
+  supplier_id bigint
+  dw_sku varchar
+  line_item_name varchar
+  
+  quantity decimal [not null]
+  unit_cost decimal [not null]
+  line_total_cost decimal [not null]
+  
+  batch_number varchar
+  expiry_date date
+}
+
+Table fact_inventory {
+  id bigint [pk, increment] // Surrogate PK for Pandas replace
+  business_code varchar
+  warehouse_id bigint
+  warehouse_name varchar
+  dw_sku varchar
+  product_name varchar
+  batch_number varchar
+  
+  current_qty decimal [not null]
+  base_qty decimal [not null]
+  base_uom varchar
+  
+  expiry_date date
+  days_to_expiry int
+  
+  snapshot_date date
+}
+
+Table fact_accounts_receivable {
+  id bigint [pk, increment] // Surrogate PK for Pandas replace
+  invoice_id bigint
+  business_code varchar
+  customer_id bigint
+  aging_bucket varchar
+  remaining_balance decimal [not null]
+  as_of_date date
+}
+
+Table fact_accounts_payable {
+  id bigint [pk, increment] // Surrogate PK for Pandas replace
+  bill_id bigint
+  business_code varchar
+  supplier_id bigint
+  aging_bucket varchar
+  remaining_balance decimal [not null]
+  as_of_date date
+}
+
+Table fact_pricing_analytics {
+  id bigint [pk, increment] // Surrogate PK for Pandas replace
+  business_code varchar
+  warehouse_id bigint
+  dw_sku varchar
+  product_name varchar
+  batch_number varchar
+  
+  purchase_price decimal
+  sales_price decimal
+  margin_amount decimal
+  margin_pct decimal
+  
+  current_qty decimal
+  in_hand_days int
+}
+
+// ==========================================
+// RELATIONSHIPS (Centralized)
+// ==========================================
+
+// Mapping Table Relationships
+Ref: map_product_sku.business_code > dim_business_unit.business_code
+Ref: map_product_sku.base_uom > dim_uom.uom_code
+Ref: map_product_sku.category_name > dim_product_category.category_name
+
+// Fact Sales Relationships
+Ref: fact_sales.business_code > dim_business_unit.business_code
+Ref: fact_sales.dw_sku > map_product_sku.dw_sku
+Ref: fact_sales.customer_id > dim_customer.customer_id
+
+// Fact Purchases Relationships
+Ref: fact_purchases.business_code > dim_business_unit.business_code
+Ref: fact_purchases.supplier_id > dim_supplier.supplier_id
+Ref: fact_purchases.dw_sku > map_product_sku.dw_sku
+
+// Fact Inventory Relationships
+Ref: fact_inventory.business_code > dim_business_unit.business_code
+Ref: fact_inventory.dw_sku > map_product_sku.dw_sku
+Ref: fact_inventory.base_uom > dim_uom.uom_code
+
+// AR/AP Relationships
+Ref: fact_accounts_receivable.business_code > dim_business_unit.business_code
+Ref: fact_accounts_receivable.customer_id > dim_customer.customer_id
+
+
+Ref: fact_accounts_payable.business_code > dim_business_unit.business_code
+Ref: fact_accounts_payable.supplier_id > dim_supplier.supplier_id
+
+
+// Pricing Analytics Relationships
+Ref: fact_pricing_analytics.business_code > dim_business_unit.business_code
+Ref: fact_pricing_analytics.dw_sku > map_product_sku.dw_sku

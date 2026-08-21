@@ -1,0 +1,198 @@
+// DAS Database Core Architecture
+// Generated for Unified Data Warehouse Initiative
+
+// ==========================================
+// 1. CORE & MULTI-TENANT
+// ==========================================
+Table business_groups {
+  id varchar [pk, note: 'varchar(191)']
+  name varchar [not null]
+  code varchar [unique]
+  primary_business_id varchar
+  created_at timestamp
+}
+
+Table businesses {
+  id varchar [pk, note: 'varchar(191)']
+  business_group_id varchar [note: 'FK to business_groups']
+  name varchar [not null]
+  code varchar [unique]
+  base_currency_id bigint
+  is_inventory_batch_tracking boolean [default: false]
+  created_at timestamp
+}
+
+Table branches {
+  id bigint [pk]
+  business_id varchar [not null, note: 'FK to businesses']
+  name varchar [not null]
+  is_active boolean [default: true]
+}
+
+Table warehouses {
+  id bigint [pk]
+  business_id varchar [not null, note: 'FK to businesses']
+  branch_id bigint [not null, note: 'FK to branches']
+  name varchar [not null]
+  is_active boolean [default: true]
+}
+
+// ==========================================
+// 2. INVENTORY & PRODUCTS
+// ==========================================
+Table master_products {
+  id bigint [pk]
+  name varchar [not null]
+  sku varchar
+  master_category_id bigint
+  is_batch_tracking boolean [default: false]
+  is_expiry_date_tracking boolean [default: false]
+}
+
+Table products {
+  id bigint [pk]
+  business_id varchar [not null, note: 'FK to businesses']
+  master_id bigint [note: 'FK to master_products']
+  name varchar [not null]
+  sku varchar [not null]
+  category_id bigint
+  is_batch_tracking boolean [default: false]
+  is_expiry_date_tracking boolean [default: false]
+}
+
+Table stock_summaries {
+  business_id varchar [pk, note: 'FK to businesses']
+  warehouse_id bigint [pk, note: 'FK to warehouses']
+  product_id bigint [pk, note: 'FK to products']
+  batch_number varchar [pk]
+  current_qty decimal [default: 0.0000]
+  expiry_date timestamp
+}
+
+Table stock_histories {
+  id bigint [pk]
+  business_id varchar [not null, note: 'FK to businesses']
+  warehouse_id bigint [not null, note: 'FK to warehouses']
+  product_id bigint [not null, note: 'FK to products']
+  batch_number varchar
+  stock_date timestamp [not null]
+  qty decimal
+  closing_qty decimal
+  reference_type varchar [note: 'enum: IV, BL, POS, TO, PCT, etc.']
+  reference_id bigint
+}
+
+// ==========================================
+// 3. SALES & POS
+// ==========================================
+Table customers {
+  id bigint [pk]
+  business_id varchar [not null, note: 'FK to businesses']
+  name varchar [not null]
+  email varchar
+  credit_limit decimal [default: 0.0000]
+  is_active boolean [default: true]
+}
+
+Table sales_orders {
+  id bigint [pk]
+  business_id varchar [not null, note: 'FK to businesses']
+  customer_id bigint [not null, note: 'FK to customers']
+  branch_id bigint [not null, note: 'FK to branches']
+  order_number varchar [not null]
+  order_date timestamp [not null]
+  current_status varchar [note: 'enum: Draft, Confirmed, Partially Invoiced, Closed, Cancelled']
+  order_total_amount decimal
+}
+
+Table sales_order_details {
+  id bigint [pk]
+  sales_order_id bigint [not null, note: 'FK to sales_orders']
+  product_id bigint [not null, note: 'FK to products']
+  batch_number varchar
+  detail_qty decimal
+  detail_unit_rate decimal
+  detail_total_amount decimal
+}
+
+Table sales_invoices {
+  id bigint [pk]
+  business_id varchar [not null, note: 'FK to businesses']
+  sales_order_id bigint [note: 'FK to sales_orders']
+  customer_id bigint [not null, note: 'FK to customers']
+  invoice_number varchar [not null]
+  invoice_date timestamp [not null]
+  invoice_total_amount decimal
+  current_status varchar [note: 'enum: Draft, Confirmed, Partial Paid, Paid']
+}
+
+// ==========================================
+// 4. ACCOUNTING & FINANCE
+// ==========================================
+Table accounts {
+  id bigint [pk]
+  business_id varchar [not null, note: 'FK to businesses']
+  master_id bigint [note: 'FK to master_accounts']
+  name varchar [not null]
+  account_number varchar
+  main_type varchar [note: 'enum: Asset, Liability, Equity, Income, Expense']
+  detail_type varchar [note: 'enum: AccountsReceivable, AccountsPayable, etc.']
+  is_active boolean [default: true]
+}
+
+Table account_journals {
+  id bigint [pk]
+  business_id varchar [not null, note: 'FK to businesses']
+  transaction_date_time timestamp [not null]
+  transaction_number varchar
+  reference_type varchar [note: 'enum: JN, IV, CP, CN, BL, SP, POS, etc.']
+  customer_id bigint [note: 'FK to customers']
+  supplier_id bigint [note: 'FK to suppliers']
+}
+
+Table account_transactions {
+  id bigint [pk]
+  journal_id bigint [not null, note: 'FK to account_journals']
+  account_id bigint [not null, note: 'FK to accounts']
+  business_id varchar [not null, note: 'FK to businesses']
+  transaction_date_time timestamp [not null]
+  base_debit decimal [default: 0.0000]
+  base_credit decimal [default: 0.0000]
+  foreign_debit decimal [default: 0.0000]
+  foreign_credit decimal [default: 0.0000]
+  exchange_rate decimal
+}
+
+// ==========================================
+// RELATIONSHIPS (Refs)
+// ==========================================
+Ref: businesses.business_group_id > business_groups.id
+Ref: branches.business_id > businesses.id
+Ref: warehouses.business_id > businesses.id
+Ref: warehouses.branch_id > branches.id
+
+Ref: products.business_id > businesses.id
+Ref: products.master_id > master_products.id
+Ref: stock_summaries.business_id > businesses.id
+Ref: stock_summaries.warehouse_id > warehouses.id
+Ref: stock_summaries.product_id > products.id
+Ref: stock_histories.business_id > businesses.id
+Ref: stock_histories.warehouse_id > warehouses.id
+Ref: stock_histories.product_id > products.id
+
+Ref: customers.business_id > businesses.id
+Ref: sales_orders.business_id > businesses.id
+Ref: sales_orders.customer_id > customers.id
+Ref: sales_orders.branch_id > branches.id
+Ref: sales_order_details.sales_order_id > sales_orders.id
+Ref: sales_order_details.product_id > products.id
+Ref: sales_invoices.business_id > businesses.id
+Ref: sales_invoices.customer_id > customers.id
+Ref: sales_invoices.sales_order_id > sales_orders.id
+
+Ref: accounts.business_id > businesses.id
+Ref: account_journals.business_id > businesses.id
+Ref: account_journals.customer_id > customers.id
+Ref: account_transactions.journal_id > account_journals.id
+Ref: account_transactions.account_id > accounts.id
+Ref: account_transactions.business_id > businesses.id

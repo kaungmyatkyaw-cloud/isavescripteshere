@@ -1,0 +1,2547 @@
+// ==========================================
+// DAS Database - Full Schema
+// Auto-generated from database_explanations.md
+// ==========================================
+
+Table account_currency_daily_balances {
+  business_id varchar [pk]
+  account_id bigint [pk]
+  transaction_date timestamp [pk]
+  branch_id bigint [pk]
+  currency_id bigint [pk]
+  debit decimal [default: '0.0000']
+  credit decimal [default: '0.0000']
+  base_debit decimal [default: '0.0000']
+  base_credit decimal [default: '0.0000']
+  balance decimal [default: '0.0000']
+  running_balance decimal [default: '0.0000']
+  running_base_balance decimal [default: '0.0000']
+}
+
+Table account_journals {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  branch_id bigint [not null]
+  transaction_date_time timestamp [not null]
+  transaction_number varchar
+  transaction_details text
+  reference_number varchar
+  customer_id bigint
+  supplier_id bigint
+  reference_id bigint
+  reference_type varchar
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table account_transactions {
+  id bigint [pk, increment]
+  business_id varchar
+  journal_id bigint [not null]
+  account_id bigint [not null]
+  branch_id bigint [not null]
+  transaction_date_time timestamp [not null]
+  description varchar
+  base_currency_id bigint [not null]
+  base_debit decimal [default: '0.0000']
+  base_credit decimal [default: '0.0000']
+  base_closing_balance decimal [default: '0.0000']
+  foreign_currency_id bigint [not null]
+  foreign_debit decimal [default: '0.0000']
+  foreign_credit decimal [default: '0.0000']
+  foreign_closing_balance decimal [default: '0.0000']
+  exchange_rate decimal [default: '0.0000']
+  is_inventory_valuation integer [not null, default: '0']
+  is_transfer_in integer [not null, default: '0']
+  banking_transaction_id bigint [default: '0']
+  realised_amount decimal [default: '0.0000']
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table accounts {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  detail_type varchar [not null, default: 'Expense']
+  main_type varchar [not null, default: 'Expense']
+  name varchar [not null]
+  account_number varchar
+  currency_id bigint
+  branches text
+  code varchar
+  description text
+  parent_account_id bigint [not null]
+  is_active integer [not null, default: '1']
+  is_system_default integer [not null, default: '0']
+  system_default_code varchar
+  created_at timestamp
+  updated_at timestamp
+  master_id bigint
+}
+
+Table api_call_logs {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  user_id bigint [not null]
+  username text [not null]
+  endpoint text [not null]
+  method text [not null]
+  status_code bigint [not null]
+  response_time bigint [not null]
+  user_agent text
+  ip_address text [not null]
+  created_at timestamp
+}
+
+Table attendance_logs {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  branch_id bigint
+  employee_id bigint [not null]
+  log_date timestamp [not null]
+  clock_in timestamp [not null]
+  clock_out timestamp
+  morning_shift_status varchar [not null]
+  afternoon_shift_status varchar [not null]
+  overtime_hours decimal [default: '0.0']
+  notes varchar
+  source varchar [not null]
+  created_at timestamp
+  updated_at timestamp
+  sales_order_id bigint
+  timesheet_note varchar
+  disable_clock_time integer [default: '0']
+}
+
+Table banking_transaction_details {
+  id bigint [pk, increment]
+  banking_transaction_id bigint
+  invoice_reference_id bigint
+  invoice_no text
+  due_amount decimal [default: '0.0000']
+  payment_amount decimal [default: '0.0000']
+  due_date timestamp
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table banking_transactions {
+  id bigint [pk, increment]
+  business_id varchar
+  branch_id bigint
+  transaction_date timestamp [not null]
+  amount decimal [default: '0.0000']
+  reference_number varchar
+  description text
+  transaction_number varchar
+  transaction_id bigint
+  transaction_type integer [not null]
+  from_account_id bigint
+  from_account_amount decimal [default: '0.0000']
+  to_account_id bigint
+  to_account_amount decimal [default: '0.0000']
+  exchange_rate decimal [default: '0.0000']
+  currency_id bigint [not null]
+  payment_mode_id bigint
+  bank_charges decimal [default: '0.0000']
+  tax_amount decimal [default: '0.0000']
+  supplier_id bigint
+  customer_id bigint
+  credit_advance_id bigint [default: '0']
+  from_account_closing_balance decimal [default: '0.0000']
+  to_account_closing_balance decimal [default: '0.0000']
+  created_at timestamp
+  updated_at timestamp
+  is_reconciled integer [default: '0']
+}
+
+Table bill_details {
+  id bigint [pk, increment]
+  bill_id bigint [not null]
+  product_id bigint
+  product_type varchar [default: 'S']
+  batch_number varchar
+  expiry_date timestamp
+  name varchar
+  description varchar
+  customer_id bigint
+  detail_account_id bigint
+  detail_qty decimal [default: '0.0000']
+  detail_unit_rate decimal [default: '0.0000']
+  detail_tax_id bigint
+  detail_tax_type varchar
+  detail_discount varchar [default: '0']
+  detail_discount_type varchar
+  detail_discount_amount decimal [default: '0.0000']
+  detail_tax_amount decimal [default: '0.0000']
+  detail_total_amount decimal [default: '0.0000']
+  purchase_order_item_id bigint
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table bill_of_materials {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  name varchar [not null]
+  description text
+  is_active integer [not null, default: '1']
+  created_at timestamp
+  updated_at timestamp
+  bom_type varchar [default: 'Kit']
+  main_product_id bigint
+  main_product_type varchar [default: 'S']
+  output_qty decimal [default: '0.0000']
+  main_cost_allocation_percentage decimal [default: '0.0000']
+}
+
+Table billing_addresses {
+  id bigint [pk, increment]
+  attention varchar
+  address text
+  country varchar
+  city varchar
+  state_id bigint
+  township_id bigint
+  phone varchar
+  mobile varchar
+  email varchar
+  reference_type text
+  reference_id bigint
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table bills {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  supplier_id bigint [not null]
+  branch_id bigint [not null]
+  purchase_order_id bigint
+  purchase_order_number varchar
+  bill_number varchar [not null]
+  sequence_no decimal [not null]
+  reference_number varchar
+  bill_date timestamp [not null]
+  bill_payment_terms varchar [not null]
+  bill_payment_terms_custom_days bigint [default: '0']
+  bill_due_date timestamp
+  bill_subject varchar
+  notes text
+  currency_id bigint [not null]
+  exchange_rate decimal [default: '0.0000']
+  bill_discount decimal [default: '0.0000']
+  bill_discount_type varchar
+  bill_discount_amount decimal [default: '0.0000']
+  adjustment_amount decimal [default: '0.0000']
+  is_tax_inclusive integer [not null, default: '0']
+  bill_tax_id bigint
+  bill_tax_type varchar
+  bill_tax_amount decimal [default: '0.0000']
+  current_status varchar [default: 'Draft']
+  warehouse_id bigint [not null]
+  bill_subtotal decimal [default: '0.0000']
+  bill_total_discount_amount decimal [default: '0.0000']
+  bill_total_tax_amount decimal [default: '0.0000']
+  bill_total_amount decimal [default: '0.0000']
+  bill_total_paid_amount decimal [default: '0.0000']
+  bill_total_credit_used_amount decimal [default: '0.0000']
+  bill_total_advance_used_amount decimal [default: '0.0000']
+  remaining_balance decimal [default: '0.0000']
+  created_at timestamp
+  updated_at timestamp
+  sequence_prefix varchar [not null]
+  batch_number varchar
+}
+
+Table bom_by_products {
+  id bigint [pk, increment]
+  bom_id bigint [not null]
+  product_id bigint [not null]
+  product_type varchar [default: 'S']
+  expected_output_qty decimal [default: '0.0000']
+  cost_allocation_percentage decimal [default: '0.0000']
+}
+
+Table bom_inputs {
+  id bigint [pk, increment]
+  bom_id bigint [not null]
+  product_id bigint [not null]
+  product_type varchar [default: 'S']
+  expected_input_qty decimal [default: '0.0000']
+}
+
+Table bom_outputs {
+  id bigint [pk, increment]
+  bom_id bigint [not null]
+  product_id bigint [not null]
+  product_type varchar [default: 'S']
+  expected_output_qty decimal [default: '0.0000']
+  cost_allocation_percentage decimal [default: '0.0000']
+}
+
+Table branches {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  transaction_number_series_id bigint [not null]
+  name varchar [not null]
+  phone varchar
+  mobile varchar
+  address text
+  country varchar
+  city varchar
+  state_id bigint
+  township_id bigint
+  is_active integer [not null, default: '1']
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table budget_adjustments {
+  id bigint [pk, increment]
+  budget_id bigint [not null]
+  budget_detail_id bigint [not null]
+  old_amount decimal [default: '0.0000']
+  new_amount decimal [default: '0.0000']
+  reason varchar
+  created_at timestamp
+}
+
+Table budget_details {
+  id bigint [pk, increment]
+  budget_id bigint [not null]
+  account_id bigint [not null]
+  account_type varchar [not null]
+  budget_amount decimal [default: '0.0000']
+  actual_amount decimal [default: '0.0000']
+  alert_threshold_percent decimal [default: '0.0000']
+  is_over_run integer [not null, default: '0']
+}
+
+Table budget_run_jobs {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  status varchar [not null]
+  message text
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table budgets {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  branch_id bigint
+  name varchar [not null]
+  start_date timestamp [not null]
+  end_date timestamp [not null]
+  status varchar [not null]
+  notes varchar
+  created_at timestamp
+  updated_at timestamp
+  is_over_run integer [not null, default: '0']
+}
+
+Table business_access_controls {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  restricted_modules text
+  activate_price_list integer [not null, default: '1']
+}
+
+Table business_groups {
+  id varchar [pk]
+  logo_url text
+  name varchar [not null]
+  code varchar
+  email varchar
+  phone varchar
+  mobile varchar
+  website varchar
+  contact_name varchar
+  about text
+  address text
+  created_at timestamp
+  updated_at timestamp
+  primary_business_id varchar
+}
+
+Table businesses {
+  id varchar [pk]
+  logo_url text
+  name varchar [not null]
+  code varchar
+  contact_name varchar
+  email varchar
+  phone varchar
+  mobile varchar
+  website varchar
+  about text
+  address text
+  country varchar
+  city varchar
+  state_id bigint
+  township_id bigint
+  base_currency_id bigint
+  fiscal_year varchar
+  report_basis varchar [default: 'Accrual']
+  timezone varchar
+  company_id varchar
+  tax_id text
+  is_tax_inclusive integer [not null, default: '0']
+  migration_date timestamp
+  sales_transaction_lock_date timestamp
+  purchase_transaction_lock_date timestamp
+  banking_transaction_lock_date timestamp
+  accountant_transaction_lock_date timestamp
+  primary_branch_id bigint [not null]
+  is_active integer [not null, default: '1']
+  is_inventory_batch_tracking integer [default: '0']
+  created_at timestamp
+  updated_at timestamp
+  is_discount_line_item_level integer [default: '1']
+  discount_type varchar [default: 'P']
+  is_product_sku_auto_generate integer [not null, default: '0']
+  is_tax_exclusive integer [default: '0']
+  tax_mode varchar [default: 'Exclusive']
+  is_discount_transaction_level integer [default: '1']
+  discount_mode varchar [default: 'Both']
+  is_allow_adjustment integer [default: '1']
+  bill_creation_from_po_only integer [default: '0']
+  invoice_creation_from_sale_order_only integer [default: '0']
+  header_color varchar
+  text_color varchar
+  is_batch_number_autogenerated integer [default: '0']
+  include_signature_po integer [default: '0']
+  include_signature_bill integer [default: '0']
+  is_allow_custom_line_item integer [default: '1']
+  header_text_color varchar
+  business_group_id varchar
+  allow_edit_after_confirm integer [default: '0']
+  margin_display_format varchar [default: 'Percent']
+  activate_price_list integer [default: '0']
+  price_list_id bigint
+  price_list_rule_id bigint
+  include_signature_invoice integer [default: '0']
+  include_signature_so integer [default: '0']
+  allow_customer_credit_limit_exceed integer [default: '0']
+  validate_stock_qty integer [default: '1']
+  assume_draft_payment_as_paid integer [default: '0']
+  validate_customer_credit_limit_on_so integer [default: '0']
+  validate_customer_credit_limit_on_invoice integer [default: '0']
+  validate_backdate_stock_qty integer [default: '1']
+  allow_cogs_account_selection_in_expense integer [default: '0']
+  display_sale_total_weight integer [default: '0']
+  customer_contact_requirement varchar [default: 'None']
+  supplier_contact_requirement varchar [default: 'None']
+  enable_mmqr integer [default: '0']
+  mmqr_image_url text
+  is_active_quotation_feature integer [default: '0']
+}
+
+Table comments {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  description text [not null]
+  reference_id bigint
+  reference_type varchar
+  user_id bigint [not null]
+  user_name varchar
+  created_at timestamp
+}
+
+Table contact_people {
+  id bigint [pk, increment]
+  name varchar
+  email varchar
+  phone varchar
+  mobile varchar
+  designation varchar
+  department varchar
+  reference_type text
+  reference_id bigint
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table credit_note_details {
+  id bigint [pk, increment]
+  credit_note_id bigint [not null]
+  product_id bigint
+  product_type varchar [default: 'S']
+  batch_number varchar
+  name varchar
+  description varchar
+  detail_account_id bigint
+  detail_qty decimal [default: '0.0000']
+  detail_unit_rate decimal [default: '0.0000']
+  detail_tax_id bigint
+  detail_tax_type varchar
+  detail_discount text
+  detail_discount_type varchar
+  detail_discount_amount decimal [default: '0.0000']
+  detail_tax_amount decimal [default: '0.0000']
+  detail_total_amount decimal [default: '0.0000']
+  cogs decimal [default: '0.0000']
+  created_at timestamp
+  updated_at timestamp
+  expiry_date timestamp
+}
+
+Table credit_notes {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  customer_id bigint [not null]
+  branch_id bigint [not null]
+  credit_note_number varchar [not null]
+  sequence_no decimal [not null]
+  reference_number varchar
+  credit_note_date timestamp [not null]
+  sales_person_id bigint
+  credit_note_subject varchar
+  notes text
+  terms_and_conditions text
+  warehouse_id bigint [not null]
+  currency_id bigint [not null]
+  exchange_rate decimal [default: '0.0000']
+  credit_note_discount decimal [default: '0.0000']
+  credit_note_discount_type varchar
+  credit_note_discount_amount decimal [default: '0.0000']
+  shipping_charges decimal [default: '0.0000']
+  adjustment_amount decimal [default: '0.0000']
+  is_tax_inclusive integer [default: '0']
+  credit_note_tax_id bigint
+  credit_note_tax_type varchar
+  credit_note_tax_amount decimal [default: '0.0000']
+  current_status varchar [not null]
+  credit_note_subtotal decimal [default: '0.0000']
+  credit_note_total_discount_amount decimal [default: '0.0000']
+  credit_note_total_tax_amount decimal [default: '0.0000']
+  credit_note_total_amount decimal [default: '0.0000']
+  credit_note_total_used_amount decimal [default: '0.0000']
+  credit_note_total_refund_amount decimal [default: '0.0000']
+  remaining_balance decimal [default: '0.0000']
+  created_at timestamp
+  updated_at timestamp
+  sequence_prefix varchar [not null]
+  sales_invoice_id bigint
+}
+
+Table currencies {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  symbol varchar [not null]
+  name varchar [not null]
+  decimal_places varchar [not null, default: '0']
+  is_active integer [not null, default: '1']
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table currency_exchanges {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  foreign_currency_id bigint [not null]
+  exchange_date timestamp [not null]
+  exchange_rate decimal [default: '0.0000']
+  notes varchar
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table customer_credit_advances {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  date timestamp [not null]
+  branch_id bigint
+  customer_id bigint
+  amount decimal [default: '0.0000']
+  used_amount decimal [default: '0.0000']
+  currency_id bigint [not null]
+  exchange_rate decimal [default: '0.0000']
+  current_status varchar [not null]
+  refund_amount decimal [default: '0.0000']
+  remaining_balance decimal [default: '0.0000']
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table customer_credit_invoices {
+  id bigint [pk, increment]
+  business_id text [not null]
+  reference_id bigint [not null]
+  reference_type varchar [not null]
+  branch_id bigint [not null]
+  customer_id bigint [not null]
+  invoice_id bigint [not null]
+  credit_date timestamp [not null]
+  amount decimal [default: '0.0000']
+  customer_credit_number varchar
+  invoice_number varchar
+  currency_id bigint [not null]
+  exchange_rate decimal [default: '0.0000']
+  invoice_currency_id bigint [default: '0']
+  invoice_exchange_rate decimal [default: '0.0000']
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table customer_groups {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  name varchar [not null]
+  parent_group_id bigint [not null, default: '0']
+  is_active integer [not null, default: '1']
+  created_at timestamp
+  updated_at timestamp
+  price_list_id bigint [not null, default: '0']
+}
+
+Table customer_payments {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  customer_id bigint [not null]
+  branch_id bigint [not null]
+  currency_id bigint [not null]
+  exchange_rate decimal [default: '0.0000']
+  amount decimal [default: '0.0000']
+  bank_charges decimal [default: '0.0000']
+  payment_date timestamp [not null]
+  payment_number varchar [not null]
+  sequence_no decimal [not null]
+  payment_mode_id bigint
+  deposit_account_id bigint
+  reference_number varchar
+  notes text
+  created_at timestamp
+  updated_at timestamp
+  sequence_prefix varchar [not null]
+  current_status varchar [default: 'Paid']
+}
+
+Table customers {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  name varchar [not null]
+  email varchar
+  phone varchar
+  mobile varchar
+  currency_id bigint [not null]
+  exchange_rate decimal [default: '0.0000']
+  customer_tax_id bigint
+  customer_tax_type varchar [default: 'I']
+  customer_payment_terms varchar [not null, default: 'DueOnReceipt']
+  customer_payment_terms_custom_days bigint [default: '0']
+  notes text
+  credit_limit decimal [default: '0.0000']
+  is_active integer [not null, default: '1']
+  opening_balance_branch_id bigint [default: '0']
+  opening_balance decimal [default: '0.0000']
+  created_at timestamp
+  updated_at timestamp
+  group_id bigint [not null, default: '0']
+  invoice_count bigint [default: '0']
+  default_sale_person_id bigint [not null, default: '0']
+  created_by_id bigint [not null, default: '0']
+  created_by_name varchar
+}
+
+Table daily_business_analytics {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  date timestamp [not null]
+  active_users bigint [default: '0']
+  total_users bigint [default: '0']
+  created_at timestamp
+  updated_at timestamp
+  api_calls integer [default: '0']
+  unique_endpoints integer [default: '0']
+  avg_response_time float [default: '0']
+  error_rate float [default: '0']
+  peak_concurrency integer [default: '0']
+}
+
+Table delivery_methods {
+  id bigint [pk, increment]
+  business_id varchar [pk]
+  name varchar [not null]
+  is_active integer [not null, default: '1']
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table documents {
+  id bigint [pk, increment]
+  document_url text
+  reference_type text
+  reference_id bigint
+}
+
+Table employees {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  branch_id bigint [not null]
+  employee_code varchar [not null]
+  name varchar [not null]
+  position varchar [not null]
+  email varchar
+  phone varchar
+  address varchar
+  date_of_birth timestamp [not null]
+  gender varchar [not null]
+  nrc varchar
+  date_of_joining timestamp [not null]
+  resignation_date timestamp
+  employment_type integer [not null]
+  employee_status varchar [not null]
+  finger_print_id varchar
+  working_schedule_id bigint
+  created_at timestamp
+  updated_at timestamp
+  password varchar [not null]
+  profile varchar
+}
+
+Table error_logs {
+  id bigint [pk, increment]
+  message text [not null]
+  created_at timestamp
+}
+
+Table expenses {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  expense_account_id bigint [not null]
+  asset_account_id bigint [not null]
+  branch_id bigint
+  expense_date timestamp [not null]
+  currency_id bigint [not null]
+  exchange_rate decimal [default: '0.0000']
+  supplier_id bigint
+  customer_id bigint
+  expense_number varchar [not null]
+  sequence_no decimal [not null]
+  reference_number varchar
+  notes text
+  expense_tax_id bigint
+  expense_tax_type varchar
+  is_tax_inclusive integer [not null, default: '0']
+  amount decimal [default: '0.0000']
+  bank_charges decimal [default: '0.0000']
+  tax_amount decimal [default: '0.0000']
+  total_amount decimal [default: '0.0000']
+  expense_total_refund_amount decimal [default: '0.0000']
+  remaining_balance decimal [default: '0.0000']
+  created_at timestamp
+  updated_at timestamp
+  recurring_expense_id bigint
+}
+
+Table group_modules {
+  id bigint [pk, increment]
+  business_group_id varchar [not null]
+  name varchar [not null]
+  actions text [not null]
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table group_role_modules {
+  business_group_id varchar [pk]
+  role_id bigint [pk]
+  module_id bigint [pk]
+  allowed_actions text [not null]
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table group_roles {
+  id bigint [pk, increment]
+  business_group_id varchar [not null]
+  name varchar [not null]
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table group_taxes {
+  tax_group_id bigint [pk]
+  tax_id bigint [pk]
+}
+
+Table group_users {
+  id bigint [pk, increment]
+  business_group_id varchar
+  username varchar [not null]
+  name varchar [not null]
+  email varchar
+  phone varchar
+  mobile varchar
+  image_url text
+  password varchar [not null]
+  is_active integer [not null]
+  role_id bigint [not null, default: '0']
+  role varchar [default: 'C']
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table histories {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  action_type varchar [not null]
+  before text
+  after text
+  description text [not null]
+  reference_id bigint
+  reference_type varchar
+  user_id bigint [not null]
+  user_name varchar
+  created_at timestamp
+  input text
+}
+
+Table holidays {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  date timestamp [not null]
+  name varchar [not null]
+  is_public integer [not null]
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table images {
+  id bigint [pk, increment]
+  image_url text
+  thumbnail_url text
+  reference_type text
+  reference_id bigint
+}
+
+Table import_jobs {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  status varchar [not null]
+  progress bigint [default: '0']
+  message text
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table incomes {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  income_account_id bigint [not null]
+  asset_account_id bigint [not null]
+  branch_id bigint
+  income_date timestamp [not null]
+  currency_id bigint [not null]
+  exchange_rate decimal [default: '0.0000']
+  supplier_id bigint
+  customer_id bigint
+  income_number varchar [not null]
+  sequence_no decimal [not null]
+  reference_number varchar
+  notes text
+  income_tax_id bigint
+  income_tax_type varchar
+  is_tax_inclusive integer [not null, default: '0']
+  amount decimal [default: '0.0000']
+  bank_charges decimal [default: '0.0000']
+  tax_amount decimal [default: '0.0000']
+  total_amount decimal [default: '0.0000']
+  income_total_refund_amount decimal [default: '0.0000']
+  remaining_balance decimal [default: '0.0000']
+  created_at timestamp
+  updated_at timestamp
+  recurring_income_id bigint
+  sequence_prefix varchar [not null]
+}
+
+Table inventory_adjustment_details {
+  id bigint [pk, increment]
+  inventory_adjustment_id bigint [not null]
+  product_id bigint
+  product_type varchar [default: 'S']
+  batch_number varchar
+  name varchar
+  description varchar
+  adjusted_value decimal [default: '0.0000']
+  cost_price decimal [default: '0.0000']
+  created_at timestamp
+  updated_at timestamp
+  expiry_date timestamp
+}
+
+Table inventory_adjustments {
+  id bigint [pk, increment]
+  sequence_no decimal [not null]
+  adjustment_number varchar [not null]
+  business_id varchar [not null]
+  reference_number varchar
+  adjustment_type varchar [not null]
+  adjustment_date timestamp [not null]
+  account_id bigint [not null]
+  branch_id bigint [not null]
+  warehouse_id bigint [not null]
+  current_status varchar [not null]
+  reason_id bigint [not null]
+  description text
+  created_by bigint [not null]
+  created_at timestamp
+  updated_by bigint
+  updated_at timestamp
+  sequence_prefix varchar [not null]
+}
+
+Table journal_transactions {
+  id bigint [pk, increment]
+  journal_id bigint [not null]
+  account_id bigint [not null]
+  branch_id bigint
+  description varchar
+  debit decimal [default: '0.0000']
+  credit decimal [default: '0.0000']
+}
+
+Table journals {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  branch_id bigint
+  journal_number varchar [not null]
+  sequence_no decimal [not null]
+  reference_number varchar
+  journal_date timestamp [not null]
+  journal_notes text
+  currency_id bigint [not null]
+  exchange_rate decimal [default: '0.0000']
+  supplier_id bigint
+  customer_id bigint
+  journal_total_amount decimal [default: '0.0000']
+  created_at timestamp
+  updated_at timestamp
+  sequence_prefix varchar [not null]
+}
+
+Table leave_balance_histories {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  branch_id bigint
+  employee_id bigint [not null]
+  leave_type_id bigint [not null]
+  year bigint [not null]
+  total_days decimal [default: '0.0']
+  used_days decimal [default: '0.0']
+  remaining_days decimal [default: '0.0']
+  carry_forward decimal [default: '0.0']
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table leave_balances {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  branch_id bigint
+  employee_id bigint [not null]
+  leave_type_id bigint [not null]
+  total_days decimal [default: '0.0']
+  used_days decimal [default: '0.0']
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table leave_requests {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  branch_id bigint
+  employee_id bigint [not null]
+  leave_type_id bigint [not null]
+  start_date timestamp [not null]
+  end_date timestamp [not null]
+  is_morning_shift integer [not null]
+  is_afternoon_shift integer [not null]
+  leave_days decimal [default: '0.0']
+  leave_status varchar [not null]
+  notes varchar
+  requested_at timestamp
+  cancelled_at timestamp
+  decision_at timestamp
+  decision_by bigint
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table leave_types {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  code varchar [not null]
+  name varchar [not null]
+  max_days_per_year decimal [default: '0.0']
+  carry_forward decimal [default: '0.0']
+}
+
+Table master_accounts {
+  id bigint [pk, increment]
+  account_number varchar
+  branches text
+  detail_type varchar [not null, default: 'Expense']
+  main_type varchar [not null, default: 'Expense']
+  name varchar [not null]
+  code varchar [not null]
+  description text
+  parent_account_id bigint [not null]
+  is_system_default integer [not null, default: '0']
+  system_default_code varchar
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table master_product_categories {
+  id bigint [pk, increment]
+  name varchar [not null]
+  parent_category_id bigint [not null]
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table master_product_units {
+  id bigint [pk, increment]
+  name varchar [not null]
+  abbreviation varchar [not null]
+  precision varchar [not null, default: '0']
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table master_products {
+  id bigint [pk, increment]
+  name varchar [not null]
+  description text
+  sku varchar
+  master_category_id bigint [not null, default: '0']
+  master_unit_id bigint [not null]
+  nature varchar [default: 'G']
+  barcode varchar
+  is_sellable integer [not null]
+  sales_price decimal [default: '0.0000']
+  master_sales_account_id bigint [not null]
+  is_sales_tax_inclusive integer [not null, default: '1']
+  is_purchasable integer [not null]
+  purchase_price decimal [default: '0.0000']
+  master_purchase_account_id bigint [not null]
+  master_inventory_account_id bigint
+  reorder_point decimal [default: '0.0000']
+  is_batch_tracking integer [not null, default: '0']
+  is_expiry_date_tracking integer [not null, default: '0']
+  brand_name varchar
+  length decimal [default: '0.0000']
+  width decimal [default: '0.0000']
+  height decimal [default: '0.0000']
+  weight decimal [default: '0.0000']
+  is_published integer [not null, default: '0']
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table modules {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  name varchar [not null]
+  actions text [not null]
+  created_at timestamp
+  updated_at timestamp
+  is_active integer [not null, default: '1']
+}
+
+Table money_accounts {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  account_type varchar [not null, default: 'cash']
+  account_name varchar [not null]
+  account_code varchar
+  account_currency_id bigint [not null]
+  account_number varchar
+  bank_name varchar
+  routing_number varchar
+  branches text
+  current_base_balance decimal [default: '0.0000']
+  current_foreign_balance decimal [default: '0.0000']
+  description text
+  is_active integer [not null, default: '1']
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table opening_balance_details {
+  id bigint [pk, increment]
+  opening_balance_id bigint [not null]
+  account_id bigint [not null]
+  debit decimal [default: '0.0000']
+  credit decimal [default: '0.0000']
+  exchange_rate decimal [default: '0.0000']
+}
+
+Table opening_balances {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  branch_id bigint [not null]
+  migration_date timestamp [not null]
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table opening_stocks {
+  product_id bigint [pk]
+  product_type varchar [pk, default: 'S']
+  warehouse_id bigint [pk]
+  batch_number varchar [pk]
+  qty decimal [default: '0.0000']
+  unit_value decimal [default: '0.0000']
+  product_group_id bigint [default: '0']
+  inventory_account_id bigint [not null]
+  expiry_date timestamp
+}
+
+Table paid_invoices {
+  id bigint [pk, increment]
+  customer_payment_id bigint
+  invoice_id bigint
+  paid_amount decimal [default: '0.0000']
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table payment_methods {
+  id bigint [pk, increment]
+  business_id varchar [pk]
+  name varchar [not null]
+  is_active integer [not null, default: '1']
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table payment_modes {
+  id bigint [pk, increment]
+  business_id varchar [pk]
+  name varchar [not null]
+  is_active integer [not null, default: '1']
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table pos_checkout_details {
+  id bigint [pk, increment]
+  pos_checkout_invoice_payment_id bigint [not null]
+  product_id bigint
+  product_type varchar [default: 'S']
+  batch_number varchar
+  name varchar
+  description text
+  detail_qty decimal [default: '0.0000']
+  detail_unit_rate decimal [default: '0.0000']
+  detail_tax_id bigint
+  detail_tax_type varchar
+  detail_account_id bigint
+  detail_discount text
+  detail_discount_type varchar
+  detail_discount_amount decimal [default: '0.0000']
+  detail_tax_amount decimal [default: '0.0000']
+  detail_total_amount decimal [default: '0.0000']
+  cogs decimal [default: '0.0000']
+  stock_id bigint [default: '0']
+  created_at timestamp
+  updated_at timestamp
+  is_kit integer [default: '0']
+}
+
+Table pos_checkout_invoice_payments {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  checkout_number varchar [not null]
+  sequence_no decimal [not null]
+  reference_number varchar
+  checkout_date timestamp [not null]
+  customer_id bigint [not null]
+  branch_id bigint [not null]
+  warehouse_id bigint [not null]
+  sales_person_id bigint
+  notes text
+  currency_id bigint [not null]
+  exchange_rate decimal [default: '0.0000']
+  adjustment_amount decimal [default: '0.0000']
+  is_tax_inclusive integer [not null, default: '0']
+  checkout_tax_id bigint
+  checkout_tax_type varchar
+  checkout_tax_amount decimal [default: '0.0000']
+  checkout_discount decimal [default: '0.0000']
+  checkout_discount_type varchar
+  checkout_discount_amount decimal [default: '0.0000']
+  checkout_subtotal decimal [default: '0.0000']
+  checkout_total_discount_amount decimal [default: '0.0000']
+  checkout_total_tax_amount decimal [default: '0.0000']
+  checkout_total_amount decimal [default: '0.0000']
+  bank_charges decimal [default: '0.0000']
+  payment_mode_id bigint
+  deposit_account_id bigint
+  created_at timestamp
+  updated_at timestamp
+  sequence_prefix varchar [not null]
+  current_status varchar [default: 'Paid']
+}
+
+Table pos_checkout_kit_details {
+  id bigint [pk, increment]
+  pos_checkout_detail_id bigint [not null]
+  product_id bigint
+  product_type varchar [default: 'S']
+  batch_number varchar
+  detail_qty decimal [default: '0.0000']
+  cogs decimal [default: '0.0000']
+  stock_id bigint [default: '0']
+}
+
+Table pos_payment_modes {
+  id bigint [pk, increment]
+  business_id varchar [pk]
+  name varchar [not null]
+  branch_id bigint [not null]
+  deposit_account_id bigint [not null]
+  is_active integer [not null, default: '1']
+  image_url text
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table price_list_rule_items {
+  price_list_id bigint [not null]
+  price_list_rule_id bigint [pk]
+  price_list_rule_type varchar [default: 'Discount']
+  price_list_rule_value text
+  priority bigint [default: '0']
+  product_id bigint [pk]
+  product_type varchar [pk, default: 'S']
+  unit_price decimal [default: '0.0000']
+  discount decimal [default: '0.0000']
+  discount_type varchar [default: 'P']
+  is_active integer [default: '1']
+  apply_type varchar [default: 'P']
+  apply_id bigint [not null, default: '0']
+  start_date timestamp
+  end_date timestamp
+}
+
+Table price_list_rules {
+  id bigint [pk, increment]
+  price_list_id bigint [not null]
+  apply_item_id bigint
+  apply_item_type varchar [default: 'P']
+  rule_type varchar [default: 'Discount']
+  value decimal [default: '0.0000']
+  start_date date
+  end_date date
+  apply_item_ids text
+  priority bigint [default: '0']
+}
+
+Table price_lists {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  name varchar [not null]
+  is_active integer [not null, default: '1']
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table price_survey_reference_products {
+  id bigint [pk, increment]
+  product_id bigint [not null]
+  category_id bigint [not null]
+  business_id varchar [not null]
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table price_surveys {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  date timestamp [not null]
+  product_id bigint [not null]
+  product_type varchar [default: 'S']
+  supplier_id bigint [not null]
+  incoterm varchar [default: 'EXW']
+  moq decimal [default: '0.0000']
+  unit_price decimal [default: '0.0000']
+  confidence bigint [not null]
+  city varchar
+  state_id bigint [not null]
+  township_id bigint [not null]
+  status varchar [default: 'New']
+  created_by bigint [not null]
+  updated_by bigint [not null]
+  created_at timestamp
+  updated_at timestamp
+  notes text
+}
+
+Table pricing_adjustment_details {
+  id bigint [pk, increment]
+  pricing_adjustment_id bigint [not null]
+  product_id bigint [not null]
+  product_type varchar [not null]
+  original_sales_price decimal [not null]
+  original_cost_price decimal [not null]
+  new_sales_price decimal [not null]
+  new_cost_price decimal [not null]
+  sales_price_adjustment decimal [not null]
+  cost_price_adjustment decimal [not null]
+}
+
+Table pricing_adjustments {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  name varchar [not null]
+  description text
+  adjustment_type varchar [not null]
+  adjustment_direction varchar [not null]
+  adjustment_value decimal [not null]
+  scope varchar [not null]
+  apply_to_sales_price integer [default: '1']
+  apply_to_cost_price integer [default: '0']
+  round_to_nearest decimal [default: '0.0100']
+  round_up integer [default: '0']
+  created_by bigint
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table product_categories {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  name varchar [not null]
+  parent_category_id bigint [not null]
+  is_active integer [not null, default: '1']
+  created_at timestamp
+  updated_at timestamp
+  master_id bigint
+}
+
+Table product_conversion_links {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  product_id bigint
+  product_type varchar [default: 'S']
+  qty decimal [default: '0.0000']
+  to_product_id bigint
+  to_product_type varchar [default: 'S']
+  to_qty decimal [default: '0.0000']
+  is_reversible integer [not null, default: '1']
+  created_at timestamp
+  updated_at timestamp
+  is_active integer [not null, default: '1']
+}
+
+Table product_conversion_transactions {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  conversion_date timestamp [not null]
+  branch_id bigint [not null]
+  warehouse_id bigint [not null]
+  product_id bigint
+  product_type varchar [default: 'S']
+  batch_number varchar
+  qty decimal [default: '0.0000']
+  to_product_id bigint
+  to_product_type varchar [default: 'S']
+  to_batch_number varchar
+  to_qty decimal [default: '0.0000']
+  to_expiry_date timestamp
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table product_groups {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  name varchar [not null]
+  description text
+  category_id bigint [not null, default: '0']
+  supplier_id bigint
+  is_active integer [not null, default: '1']
+  is_batch_tracking integer [not null, default: '0']
+  is_expiry_date_tracking integer [not null, default: '0']
+  external_system_id varchar
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table product_modifier_units {
+  modifier_id bigint [pk]
+  unit_name varchar [pk]
+  price decimal [default: '0.0000']
+}
+
+Table product_modifiers {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  name varchar [not null]
+  is_active integer [not null, default: '1']
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table product_options {
+  id bigint [pk, increment]
+  product_group_id bigint [not null]
+  option_name varchar [not null]
+  option_units text
+}
+
+Table product_units {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  name varchar [not null]
+  abbreviation varchar [not null]
+  precision varchar [not null, default: '0']
+  is_active integer [not null, default: '1']
+  created_at timestamp
+  updated_at timestamp
+  master_id bigint
+}
+
+Table product_variants {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  product_group_id bigint [not null]
+  name varchar [not null]
+  sku varchar [not null]
+  barcode varchar [not null]
+  unit_id bigint
+  sales_price decimal [default: '0.0000']
+  sales_account_id bigint
+  sales_tax_id bigint
+  sales_tax_type varchar
+  is_sales_tax_inclusive integer [not null, default: '1']
+  purchase_price decimal [default: '0.0000']
+  purchase_account_id bigint
+  purchase_tax_id bigint
+  purchase_tax_type varchar
+  inventory_account_id bigint
+  is_batch_tracking integer [not null, default: '0']
+  is_expiry_date_tracking integer [not null, default: '0']
+  is_active integer [not null, default: '1']
+  external_system_id varchar
+  created_at timestamp
+  updated_at timestamp
+  nature varchar [default: 'G']
+  sequence_no decimal
+  is_sellable integer [not null, default: '1']
+  is_purchasable integer [not null, default: '1']
+  reorder_point decimal [default: '0.0000']
+  cache_invalidated_at timestamp
+}
+
+Table productgroups_link_modifiers {
+  product_group_id bigint [pk]
+  product_modifier_id bigint [pk]
+}
+
+Table production_order_inputs {
+  id bigint [pk, increment]
+  production_order_id bigint [not null]
+  product_id bigint [not null]
+  product_type varchar [default: 'S']
+  batch_number varchar
+  expected_qty decimal [default: '0.0000']
+  actual_qty decimal [default: '0.0000']
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table production_order_outputs {
+  id bigint [pk, increment]
+  production_order_id bigint [not null]
+  product_id bigint [not null]
+  product_type varchar [default: 'S']
+  expected_qty decimal [default: '0.0000']
+  expiry_date timestamp
+  actual_qty decimal [default: '0.0000']
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table production_orders {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  bom_id bigint [not null]
+  work_center_id bigint [not null]
+  batch_number varchar
+  current_status varchar [not null]
+  planned_start_date timestamp [not null]
+  start_date timestamp
+  end_date timestamp
+  additional_cost decimal [default: '0.0000']
+  total_raw_material_cost decimal [default: '0.0000']
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table products {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  name varchar [not null]
+  description text
+  category_id bigint [not null, default: '0']
+  unit_id bigint
+  supplier_id bigint
+  sku varchar [not null]
+  barcode varchar
+  sales_price decimal [default: '0.0000']
+  sales_account_id bigint
+  sales_tax_id bigint
+  sales_tax_type varchar
+  is_sales_tax_inclusive integer [not null, default: '1']
+  purchase_price decimal [default: '0.0000']
+  purchase_account_id bigint
+  purchase_tax_id bigint
+  purchase_tax_type varchar
+  inventory_account_id bigint
+  is_active integer [not null, default: '1']
+  is_batch_tracking integer [not null, default: '0']
+  is_expiry_date_tracking integer [not null, default: '0']
+  external_system_id varchar
+  created_at timestamp
+  updated_at timestamp
+  nature varchar [default: 'G']
+  sequence_no decimal
+  is_sellable integer [not null, default: '1']
+  is_purchasable integer [not null, default: '1']
+  reorder_point decimal [default: '0.0000']
+  cache_invalidated_at timestamp
+  brand_name varchar
+  length decimal [default: '0.0000']
+  width decimal [default: '0.0000']
+  height decimal [default: '0.0000']
+  weight decimal [default: '0.0000']
+  master_id bigint
+  shelf_life_days bigint [not null, default: '0']
+  purchased_sku varchar
+}
+
+Table products_link_modifiers {
+  product_id bigint [pk]
+  product_modifier_id bigint [pk]
+}
+
+Table pub_sub_message_records {
+  id bigint [pk, increment]
+  account_journal_id bigint
+  business_id varchar [not null]
+  transaction_date_time timestamp [not null]
+  reference_id bigint
+  reference_type varchar
+  action varchar
+  old_obj blob
+  new_obj blob
+  is_processed integer [not null]
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table purchase_order_details {
+  id bigint [pk, increment]
+  purchase_order_id bigint [not null]
+  product_id bigint
+  product_type varchar [default: 'S']
+  batch_number varchar
+  name varchar
+  description varchar
+  detail_account_id bigint
+  detail_qty decimal [default: '0.0000']
+  detail_billed_qty decimal [default: '0.0000']
+  detail_unit_rate decimal [default: '0.0000']
+  detail_tax_id bigint
+  detail_tax_type varchar
+  detail_discount decimal [default: '0.0000']
+  detail_discount_type varchar
+  detail_discount_amount decimal [default: '0.0000']
+  detail_tax_amount decimal [default: '0.0000']
+  detail_total_amount decimal [default: '0.0000']
+  expiry_date timestamp
+}
+
+Table purchase_orders {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  supplier_id bigint [not null]
+  branch_id bigint [not null]
+  order_number varchar [not null]
+  sequence_no decimal [not null]
+  reference_number varchar
+  order_date timestamp [not null]
+  expected_delivery_date timestamp
+  order_payment_terms varchar [not null]
+  order_payment_terms_custom_days bigint [default: '0']
+  delivery_warehouse_id bigint
+  delivery_customer_id bigint
+  delivery_address text
+  shipment_preference_id bigint
+  notes text
+  terms_and_conditions text
+  currency_id bigint [not null]
+  exchange_rate decimal [default: '0.0000']
+  order_discount decimal [default: '0.0000']
+  order_discount_type varchar
+  order_discount_amount decimal [default: '0.0000']
+  adjustment_amount decimal [default: '0.0000']
+  order_tax_id bigint
+  order_tax_type varchar
+  order_tax_amount decimal [default: '0.0000']
+  is_tax_inclusive integer [not null, default: '0']
+  current_status varchar [not null]
+  warehouse_id bigint [not null]
+  order_subtotal decimal [default: '0.0000']
+  order_total_discount_amount decimal [default: '0.0000']
+  order_total_tax_amount decimal [default: '0.0000']
+  order_total_amount decimal [default: '0.0000']
+  created_at timestamp
+  updated_at timestamp
+  sequence_prefix varchar [not null]
+}
+
+Table quotation_details {
+  id bigint [pk, increment]
+  quotation_id bigint [not null]
+  product_id bigint
+  product_type varchar [default: 'S']
+  name varchar
+  description varchar
+  detail_qty decimal [default: '0.0000']
+  detail_sales_ordered_qty decimal [default: '0.0000']
+  detail_unit_rate decimal [default: '0.0000']
+  detail_discount decimal [default: '0.0000']
+  detail_discount_type varchar
+  detail_tax_id bigint
+  detail_tax_type varchar
+  detail_account_id bigint
+  detail_discount_amount decimal [default: '0.0000']
+  detail_tax_amount decimal [default: '0.0000']
+  detail_total_amount decimal [default: '0.0000']
+  is_kit integer [default: '0']
+  detail_weight decimal [default: '0.0000']
+}
+
+Table quotation_kit_details {
+  id bigint [pk, increment]
+  quotation_detail_id bigint [not null]
+  product_id bigint
+  product_type varchar [default: 'S']
+  batch_number varchar
+  name varchar
+  detail_qty decimal [default: '0.0000']
+  detail_sales_ordered_qty decimal [default: '0.0000']
+  detail_unit_rate decimal [default: '0.0000']
+  detail_discount decimal [default: '0.0000']
+  detail_discount_type varchar
+  detail_tax_id bigint
+  detail_tax_type varchar
+  detail_account_id bigint
+  detail_discount_amount decimal [default: '0.0000']
+  detail_tax_amount decimal [default: '0.0000']
+  detail_total_amount decimal [default: '0.0000']
+}
+
+Table quotations {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  customer_id bigint [not null]
+  root_id bigint
+  price_list_id bigint
+  branch_id bigint [not null]
+  warehouse_id bigint [not null]
+  quotation_no varchar [not null]
+  sequence_no decimal [not null]
+  sequence_prefix varchar [not null]
+  reference_number varchar
+  quotation_date timestamp [not null]
+  is_latest integer [not null, default: '0']
+  version_no bigint [default: '0']
+  expiry_date timestamp
+  sales_person_id bigint
+  order_payment_terms varchar [not null]
+  order_payment_terms_custom_days bigint [default: '0']
+  delivery_method_id bigint
+  payment_method_id bigint
+  notes text
+  terms_and_conditions text
+  currency_id bigint [not null]
+  exchange_rate decimal [default: '0.0000']
+  quotation_discount decimal [default: '0.0000']
+  quotation_discount_type varchar
+  quotation_discount_amount decimal [default: '0.0000']
+  shipping_charges decimal [default: '0.0000']
+  adjustment_amount decimal [default: '0.0000']
+  is_tax_inclusive integer [not null, default: '0']
+  quotation_tax_id bigint
+  quotation_tax_type varchar
+  quotation_tax_amount decimal [default: '0.0000']
+  current_status varchar [not null]
+  quotation_subtotal decimal [default: '0.0000']
+  quotation_total_discount_amount decimal [default: '0.0000']
+  quotation_total_tax_amount decimal [default: '0.0000']
+  quotation_total_amount decimal [default: '0.0000']
+  quotation_total_weight decimal [default: '0.0000']
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table raw_materials {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  name varchar [not null]
+  description text
+  category_id bigint [not null, default: '0']
+  unit_id bigint
+  supplier_id bigint
+  sku varchar [not null]
+  barcode varchar [not null]
+  sales_price decimal [default: '0.0000']
+  sales_account_id bigint
+  sales_tax_id bigint
+  sales_tax_type varchar
+  is_sales_tax_inclusive integer [not null, default: '1']
+  purchase_price decimal [default: '0.0000']
+  purchase_account_id bigint
+  purchase_tax_id bigint
+  purchase_tax_type varchar
+  inventory_account_id bigint
+  is_active integer [not null, default: '1']
+  is_batch_tracking integer [not null, default: '0']
+  is_expiry_date_tracking integer [not null, default: '0']
+  external_system_id varchar
+  is_packaging_material integer [not null, default: '0']
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table reasons {
+  id bigint [pk, increment]
+  business_id varchar [pk]
+  name varchar [not null]
+  is_active integer [not null, default: '1']
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table recurring_bill_details {
+  id bigint [pk, increment]
+  recurring_bill_id bigint [not null]
+  product_id bigint
+  product_type varchar [default: 'S']
+  name varchar
+  description varchar
+  detail_account_id bigint
+  detail_qty decimal [default: '0.0000']
+  detail_unit_rate decimal [default: '0.0000']
+  detail_tax_id bigint
+  detail_tax_type varchar
+  detail_discount text
+  detail_discount_type varchar
+  detail_customer_id bigint
+  detail_discount_amount decimal [default: '0.0000']
+  detail_tax_amount decimal [default: '0.0000']
+  detail_total_amount decimal [default: '0.0000']
+}
+
+Table recurring_bills {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  supplier_id bigint [not null]
+  branch_id bigint [not null]
+  profile_name varchar [not null]
+  repeat_times bigint [not null, default: '1']
+  repeat_terms varchar
+  start_date timestamp [not null]
+  end_date timestamp
+  is_never_expired integer [default: '0']
+  bill_payment_terms varchar [not null]
+  bill_payment_terms_custom_days bigint [default: '0']
+  notes text
+  currency_id bigint [not null]
+  bill_discount decimal [default: '0.0000']
+  bill_discount_type varchar
+  bill_discount_amount decimal [default: '0.0000']
+  adjustment_amount decimal [default: '0.0000']
+  is_tax_inclusive integer [not null, default: '0']
+  bill_tax_id bigint
+  bill_tax_type varchar
+  bill_tax_amount decimal [default: '0.0000']
+  bill_subtotal decimal [default: '0.0000']
+  bill_total_discount_amount decimal [default: '0.0000']
+  bill_total_tax_amount decimal [default: '0.0000']
+  bill_total_amount decimal [default: '0.0000']
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table recurring_expenses {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  profile_name varchar [not null]
+  repeat_times bigint [not null, default: '1']
+  repeat_terms varchar
+  start_date date [not null]
+  end_date date
+  is_never_expired integer [default: '1']
+  last_expense_date date
+  next_expense_date date
+  expense_account_id bigint [not null]
+  asset_account_id bigint [not null]
+  branch_id bigint
+  currency_id bigint [not null]
+  exchange_rate decimal [default: '0.0000']
+  supplier_id bigint
+  customer_id bigint
+  notes text
+  expense_tax_id bigint
+  expense_tax_type varchar
+  is_tax_inclusive integer [not null, default: '0']
+  amount decimal [default: '0.0000']
+  bank_charges decimal [default: '0.0000']
+  tax_amount decimal [default: '0.0000']
+  total_amount decimal [default: '0.0000']
+  is_active integer [not null, default: '1']
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table refunds {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  branch_id bigint [not null]
+  reference_type varchar
+  reference_id bigint [not null]
+  refund_date timestamp [not null]
+  amount decimal [default: '0.0000']
+  reference_number varchar
+  description varchar [not null]
+  payment_mode_id bigint
+  account_id bigint [not null]
+  supplier_id bigint
+  customer_id bigint
+  currency_id bigint [not null]
+  exchange_rate decimal [default: '0.0000']
+  reference_exchange_rate decimal [default: '0.0000']
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table role_modules {
+  business_id varchar [pk]
+  role_id bigint [pk]
+  module_id bigint [pk]
+  allowed_actions text [not null]
+  created_at timestamp
+  updated_at timestamp
+  is_active integer [not null, default: '1']
+}
+
+Table roles {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  name varchar [not null]
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table sales_invoice_details {
+  id bigint [pk, increment]
+  sales_invoice_id bigint [not null]
+  product_id bigint
+  product_type varchar [default: 'S']
+  batch_number varchar
+  name varchar
+  description varchar
+  detail_qty decimal [default: '0.0000']
+  detail_unit_rate decimal [default: '0.0000']
+  detail_tax_id bigint
+  detail_tax_type varchar
+  detail_account_id bigint
+  detail_discount text
+  detail_discount_type varchar
+  detail_discount_amount decimal [default: '0.0000']
+  detail_tax_amount decimal [default: '0.0000']
+  detail_total_amount decimal [default: '0.0000']
+  cogs decimal [default: '0.0000']
+  stock_id bigint [default: '0']
+  sales_order_item_id bigint
+  created_at timestamp
+  updated_at timestamp
+  is_kit integer [default: '0']
+  detail_weight decimal [default: '0.0000']
+}
+
+Table sales_invoice_kit_details {
+  id bigint [pk, increment]
+  sales_invoice_detail_id bigint [not null]
+  product_id bigint
+  product_type varchar [default: 'S']
+  batch_number varchar
+  name varchar
+  cogs decimal [default: '0.0000']
+  detail_qty decimal [default: '0.0000']
+}
+
+Table sales_invoices {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  customer_id bigint [not null]
+  branch_id bigint [not null]
+  sales_order_id bigint
+  order_number varchar
+  sequence_no decimal [not null]
+  invoice_number varchar [not null]
+  reference_number varchar
+  invoice_date timestamp [not null]
+  invoice_payment_terms varchar [not null]
+  invoice_payment_terms_custom_days bigint [default: '0']
+  invoice_due_date timestamp [not null]
+  sales_person_id bigint
+  invoice_subject varchar
+  notes text
+  terms_and_conditions text
+  currency_id bigint [not null]
+  exchange_rate decimal [default: '0.0000']
+  warehouse_id bigint [not null]
+  invoice_discount decimal [default: '0.0000']
+  invoice_discount_type varchar
+  invoice_discount_amount decimal [default: '0.0000']
+  shipping_charges decimal [default: '0.0000']
+  adjustment_amount decimal [default: '0.0000']
+  is_tax_inclusive integer [not null, default: '0']
+  invoice_tax_id bigint
+  invoice_tax_type varchar
+  invoice_tax_amount decimal [default: '0.0000']
+  current_status varchar [not null]
+  invoice_subtotal decimal [default: '0.0000']
+  invoice_total_discount_amount decimal [default: '0.0000']
+  invoice_total_tax_amount decimal [default: '0.0000']
+  invoice_total_amount decimal [default: '0.0000']
+  invoice_total_paid_amount decimal [default: '0.0000']
+  invoice_total_credit_used_amount decimal [default: '0.0000']
+  invoice_total_advance_used_amount decimal [default: '0.0000']
+  invoice_total_write_off_amount decimal [default: '0.0000']
+  remaining_balance decimal [default: '0.0000']
+  write_off_date timestamp
+  write_off_reason text
+  created_at timestamp
+  updated_at timestamp
+  sequence_prefix varchar [not null]
+  price_list_id bigint
+  total_weight decimal [default: '0.0000']
+}
+
+Table sales_order_details {
+  id bigint [pk, increment]
+  sales_order_id bigint [not null]
+  product_id bigint
+  product_type varchar [default: 'S']
+  batch_number varchar
+  name varchar
+  description varchar
+  detail_qty decimal [default: '0.0000']
+  detail_invoiced_qty decimal [default: '0.0000']
+  detail_unit_rate decimal [default: '0.0000']
+  detail_discount decimal [default: '0.0000']
+  detail_discount_type varchar
+  detail_tax_id bigint
+  detail_tax_type varchar
+  detail_account_id bigint
+  detail_discount_amount decimal [default: '0.0000']
+  detail_tax_amount decimal [default: '0.0000']
+  detail_total_amount decimal [default: '0.0000']
+  detail_cost decimal [default: '0.0000']
+  detail_margin_amount decimal [default: '0.0000']
+  detail_margin_percent decimal [default: '0.0000']
+  detail_unit_cost decimal [default: '0.0000']
+  is_kit integer [default: '0']
+  detail_weight decimal [default: '0.0000']
+}
+
+Table sales_order_kit_details {
+  id bigint [pk, increment]
+  sales_order_detail_id bigint [not null]
+  product_id bigint
+  product_type varchar [default: 'S']
+  batch_number varchar
+  name varchar
+  detail_qty decimal [default: '0.0000']
+  detail_invoiced_qty decimal [default: '0.0000']
+  detail_unit_rate decimal [default: '0.0000']
+  detail_discount decimal [default: '0.0000']
+  detail_discount_type varchar
+  detail_tax_id bigint
+  detail_tax_type varchar
+  detail_account_id bigint
+  detail_discount_amount decimal [default: '0.0000']
+  detail_tax_amount decimal [default: '0.0000']
+  detail_total_amount decimal [default: '0.0000']
+  detail_unit_cost decimal [default: '0.0000']
+}
+
+Table sales_orders {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  customer_id bigint [not null]
+  branch_id bigint [not null]
+  order_number varchar [not null]
+  sequence_no decimal [not null]
+  reference_number varchar
+  order_date timestamp [not null]
+  expected_shipment_date timestamp
+  order_payment_terms varchar [not null]
+  order_payment_terms_custom_days bigint [default: '0']
+  delivery_method_id bigint
+  sales_person_id bigint
+  notes text
+  terms_and_conditions text
+  currency_id bigint [not null]
+  exchange_rate decimal [default: '0.0000']
+  order_discount decimal [default: '0.0000']
+  order_discount_type varchar
+  order_discount_amount decimal [default: '0.0000']
+  shipping_charges decimal [default: '0.0000']
+  adjustment_amount decimal [default: '0.0000']
+  is_tax_inclusive integer [not null, default: '0']
+  order_tax_id bigint
+  order_tax_type varchar
+  order_tax_amount decimal [default: '0.0000']
+  current_status varchar [not null]
+  order_subtotal decimal [default: '0.0000']
+  order_total_discount_amount decimal [default: '0.0000']
+  order_total_tax_amount decimal [default: '0.0000']
+  order_total_amount decimal [default: '0.0000']
+  warehouse_id bigint [not null]
+  created_at timestamp
+  updated_at timestamp
+  sequence_prefix varchar [not null]
+  payment_method_id bigint
+  total_cost decimal [default: '0.0000']
+  margin_amount decimal [default: '0.0000']
+  margin_percent decimal [default: '0.0000']
+  price_list_id bigint
+  total_weight decimal [default: '0.0000']
+  quotation_id bigint
+}
+
+Table sales_people {
+  id bigint [pk, increment]
+  business_id varchar [pk]
+  name varchar [not null]
+  code varchar
+  email varchar
+  username varchar
+  password varchar [not null]
+  branch_id bigint [not null]
+  warehouse_id bigint [not null]
+  is_active integer [not null, default: '1']
+  created_at timestamp
+  updated_at timestamp
+  allow_backdate integer [not null, default: '0']
+  allow_custom_price integer [not null, default: '0']
+}
+
+Table shipment_preferences {
+  id bigint [pk, increment]
+  business_id varchar [pk]
+  name varchar [not null]
+  is_active integer [not null, default: '1']
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table shipping_addresses {
+  id bigint [pk, increment]
+  attention varchar
+  address text
+  country varchar
+  city varchar
+  state_id bigint
+  township_id bigint
+  phone varchar
+  mobile varchar
+  email varchar
+  reference_type text
+  reference_id bigint
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table states {
+  id bigint [pk, increment]
+  country varchar [not null]
+  code varchar [not null]
+  state_name_en varchar [not null]
+  state_name_mm varchar [not null]
+  postal_code varchar [not null]
+  is_active integer [not null, default: '1']
+}
+
+Table stock_histories {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  warehouse_id bigint [not null]
+  product_id bigint [not null]
+  product_type varchar [default: 'S']
+  batch_number varchar
+  expiry_date timestamp
+  stock_date timestamp [not null]
+  qty decimal [default: '0.0000']
+  closing_qty decimal [default: '0.0000']
+  description varchar [not null]
+  base_unit_value decimal [default: '0.0000']
+  closing_asset_value decimal [default: '0.0000']
+  reference_type varchar
+  reference_id bigint
+  reference_detail_id bigint
+  is_outgoing integer [not null, default: '0']
+  is_transfer_in integer [not null, default: '0']
+  cumulative_incoming_qty decimal [default: '0.0000']
+  cumulative_outgoing_qty decimal [default: '0.0000']
+  cumulative_sequence bigint [default: '0']
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table stock_summaries {
+  id bigint [pk, increment]
+  business_id varchar [pk]
+  warehouse_id bigint [pk]
+  product_id bigint [pk]
+  product_type varchar [default: 'S']
+  batch_number varchar [pk]
+  expiry_date timestamp
+  opening_qty decimal [default: '0.0000']
+  order_qty decimal [default: '0.0000']
+  received_qty decimal [default: '0.0000']
+  sale_qty decimal [default: '0.0000']
+  committed_qty decimal [default: '0.0000']
+  transfer_qty_in decimal [default: '0.0000']
+  transfer_qty_out decimal [default: '0.0000']
+  adjusted_qty_in decimal [default: '0.0000']
+  adjusted_qty_out decimal [default: '0.0000']
+  production_qty_in decimal [default: '0.0000']
+  production_qty_out decimal [default: '0.0000']
+  current_qty decimal [default: '0.0000']
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table stock_summary_daily_balances {
+  business_id varchar [pk]
+  warehouse_id bigint [pk]
+  product_id bigint [pk]
+  product_type varchar [pk, default: 'S']
+  batch_number varchar [pk]
+  transaction_date timestamp [pk]
+  expiry_date timestamp
+  opening_qty decimal [default: '0.0000']
+  order_qty decimal [default: '0.0000']
+  received_qty decimal [default: '0.0000']
+  sale_qty decimal [default: '0.0000']
+  committed_qty decimal [default: '0.0000']
+  transfer_qty_in decimal [default: '0.0000']
+  transfer_qty_out decimal [default: '0.0000']
+  adjusted_qty_in decimal [default: '0.0000']
+  adjusted_qty_out decimal [default: '0.0000']
+  production_qty_in decimal [default: '0.0000']
+  production_qty_out decimal [default: '0.0000']
+  current_qty decimal [default: '0.0000']
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table supplier_credit_advances {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  date timestamp [not null]
+  branch_id bigint
+  supplier_id bigint
+  amount decimal [default: '0.0000']
+  used_amount decimal [default: '0.0000']
+  currency_id bigint [not null]
+  exchange_rate decimal [default: '0.0000']
+  current_status varchar [not null]
+  refund_amount decimal [default: '0.0000']
+  remaining_balance decimal [default: '0.0000']
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table supplier_credit_bills {
+  id bigint [pk, increment]
+  business_id text [not null]
+  reference_id bigint [not null]
+  reference_type varchar [not null]
+  branch_id bigint [not null]
+  supplier_id bigint [not null]
+  bill_id bigint [not null]
+  credit_date timestamp [not null]
+  amount decimal [default: '0.0000']
+  supplier_credit_number varchar
+  bill_number varchar
+  currency_id bigint [not null]
+  exchange_rate decimal [default: '0.0000']
+  bill_currency_id bigint [default: '0']
+  bill_exchange_rate decimal [default: '0.0000']
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table supplier_credit_details {
+  id bigint [pk, increment]
+  supplier_credit_id bigint [not null]
+  product_id bigint
+  product_type varchar [default: 'S']
+  batch_number varchar
+  name varchar
+  description varchar
+  detail_qty decimal [default: '0.0000']
+  detail_unit_rate decimal [default: '0.0000']
+  detail_tax_id bigint
+  detail_tax_type varchar
+  detail_account_id bigint
+  detail_discount varchar [default: '0']
+  detail_discount_type varchar
+  detail_discount_amount decimal [default: '0.0000']
+  detail_tax_amount decimal [default: '0.0000']
+  detail_total_amount decimal [default: '0.0000']
+  cogs decimal [default: '0.0000']
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table supplier_credits {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  supplier_id bigint [not null]
+  branch_id bigint [not null]
+  supplier_credit_number varchar [not null]
+  sequence_no decimal [not null]
+  reference_number varchar
+  supplier_credit_date timestamp [not null]
+  supplier_credit_subject varchar
+  notes text
+  currency_id bigint [not null]
+  exchange_rate decimal [default: '0.0000']
+  warehouse_id bigint [not null]
+  supplier_credit_discount decimal [default: '0.0000']
+  supplier_credit_discount_type varchar
+  supplier_credit_discount_amount decimal [default: '0.0000']
+  adjustment_amount decimal [default: '0.0000']
+  is_tax_inclusive integer [not null, default: '0']
+  supplier_credit_tax_id bigint
+  supplier_credit_tax_type varchar
+  supplier_credit_tax_amount decimal [default: '0.0000']
+  current_status varchar [not null]
+  supplier_credit_subtotal decimal [default: '0.0000']
+  supplier_credit_total_discount_amount decimal [default: '0.0000']
+  supplier_credit_total_tax_amount decimal [default: '0.0000']
+  supplier_credit_total_amount decimal [default: '0.0000']
+  supplier_credit_total_used_amount decimal [default: '0.0000']
+  supplier_credit_total_refund_amount decimal [default: '0.0000']
+  remaining_balance decimal [default: '0.0000']
+  created_at timestamp
+  updated_at timestamp
+  sequence_prefix varchar [not null]
+}
+
+Table supplier_groups {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  name varchar [not null]
+  parent_group_id bigint [not null, default: '0']
+  is_active integer [not null, default: '1']
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table supplier_paid_bills {
+  id bigint [pk, increment]
+  supplier_payment_id bigint
+  bill_id bigint
+  paid_amount decimal [default: '0.0000']
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table supplier_payments {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  supplier_id bigint [not null]
+  branch_id bigint [not null]
+  currency_id bigint [not null]
+  exchange_rate decimal [default: '0.0000']
+  amount decimal [default: '0.0000']
+  bank_charges decimal [default: '0.0000']
+  payment_date timestamp [not null]
+  payment_number varchar [not null]
+  sequence_no decimal [not null]
+  payment_mode_id bigint
+  withdraw_account_id bigint
+  reference_number varchar
+  notes text
+  created_at timestamp
+  updated_at timestamp
+  sequence_prefix varchar [not null]
+  current_status varchar [default: 'Paid']
+}
+
+Table suppliers {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  name varchar [not null]
+  email varchar
+  phone varchar
+  mobile varchar
+  currency_id bigint [not null]
+  exchange_rate decimal [default: '0.0000']
+  supplier_tax_id bigint
+  supplier_tax_type varchar [default: 'I']
+  supplier_payment_terms varchar [not null, default: 'DueOnReceipt']
+  supplier_payment_terms_custom_days bigint [default: '0']
+  notes text
+  is_active integer [not null, default: '1']
+  opening_balance_branch_id bigint [default: '0']
+  opening_balance decimal [default: '0.0000']
+  created_at timestamp
+  updated_at timestamp
+  group_id bigint [not null, default: '0']
+}
+
+Table tax_groups {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  name varchar [not null]
+  rate decimal [default: '0.0000']
+  is_active integer [not null, default: '1']
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table taxes {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  name varchar [not null]
+  rate decimal [default: '0.0000']
+  is_compound_tax integer [not null]
+  is_active integer [not null, default: '1']
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table townships {
+  id bigint [pk, increment]
+  code varchar [not null]
+  state_code varchar [not null]
+  township_name_en varchar [not null]
+  township_name_mm varchar [not null]
+  postal_code varchar [not null]
+  is_active integer [not null, default: '1']
+}
+
+Table transaction_locking_records {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  sales_transaction_lock_date timestamp
+  purchase_transaction_lock_date timestamp
+  banking_transaction_lock_date timestamp
+  accountant_transaction_lock_date timestamp
+  reason varchar
+  user_id bigint [not null]
+  user_name varchar
+  created_at timestamp
+}
+
+Table transaction_number_series {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  name varchar [not null]
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table transaction_number_series_modules {
+  series_id bigint [pk]
+  module_name varchar [pk]
+  prefix varchar
+}
+
+Table transfer_order_details {
+  id bigint [pk, increment]
+  transfer_order_id bigint [not null]
+  product_id bigint
+  product_type varchar [default: 'S']
+  batch_number varchar
+  name varchar
+  description varchar
+  transfer_qty decimal [default: '0.0000']
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table transfer_orders {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  order_number varchar [not null]
+  sequence_no decimal [not null]
+  transfer_date timestamp [not null]
+  reason_id bigint [not null]
+  source_warehouse_id bigint [not null]
+  destination_warehouse_id bigint [not null]
+  total_transfer_qty decimal [default: '0.0000']
+  current_status varchar [not null]
+  created_at timestamp
+  updated_at timestamp
+  sequence_prefix varchar [not null]
+}
+
+Table user_sessions {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  user_id bigint [not null]
+  date date [not null, default: '2025-01-01']
+  username text [not null]
+  login_at timestamp [not null]
+  last_seen_at timestamp [not null]
+  is_active integer [default: '1']
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table users {
+  id bigint [pk, increment]
+  business_id varchar
+  username varchar [not null]
+  name varchar [not null]
+  email varchar
+  phone varchar
+  mobile varchar
+  image_url text
+  password varchar [not null]
+  is_active integer [not null]
+  role_id bigint [not null, default: '0']
+  role varchar [default: 'C']
+  branches text
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table warehouses {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  branch_id bigint [not null]
+  name varchar [not null]
+  phone varchar
+  mobile varchar
+  address text
+  country varchar
+  city varchar
+  state_id bigint
+  township_id bigint
+  is_active integer [not null, default: '1']
+  created_at timestamp
+  updated_at timestamp
+}
+
+Table work_centers {
+  id bigint [pk, increment]
+  name varchar [not null]
+  branch_id bigint [not null]
+  warehouse_id bigint [not null]
+  is_active integer [not null, default: '1']
+}
+
+Table working_periods {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  day_segment varchar [not null]
+  name varchar [not null]
+  start_time timestamp [not null]
+  end_time timestamp [not null]
+  grace_minutes bigint [not null]
+}
+
+Table working_schedule_details {
+  id bigint [pk, increment]
+  working_schedule_id bigint [not null]
+  day_of_week bigint [not null]
+  is_morning_shift integer [not null]
+  morning_start_time timestamp
+  morning_end_time timestamp
+  is_afternoon_shift integer [not null]
+  afternoon_start_time timestamp
+  afternoon_end_time timestamp
+}
+
+Table working_schedule_holiday_exemptions {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  working_schedule_id bigint [not null]
+  holiday_id bigint [not null]
+}
+
+Table working_schedules {
+  id bigint [pk, increment]
+  business_id varchar [not null]
+  name varchar [not null]
+  description varchar
+  grace_minutes bigint [not null]
+}
+
+// ==========================================
+// RELATIONSHIPS (45 total)
+// ==========================================
+Ref: account_currency_daily_balances.account_id > accounts.id
+Ref: account_transactions.journal_id > account_journals.id
+Ref: banking_transaction_details.banking_transaction_id > banking_transactions.id
+Ref: bill_details.bill_id > bills.id
+Ref: bom_by_products.bom_id > bill_of_materials.id
+Ref: bom_inputs.bom_id > bill_of_materials.id
+Ref: bom_outputs.bom_id > bill_of_materials.id
+Ref: budget_details.budget_id > budgets.id
+Ref: credit_note_details.credit_note_id > credit_notes.id
+Ref: group_role_modules.role_id > group_roles.id
+Ref: group_role_modules.module_id > group_modules.id
+Ref: group_taxes.tax_id > taxes.id
+Ref: group_taxes.tax_group_id > tax_groups.id
+Ref: inventory_adjustment_details.inventory_adjustment_id > inventory_adjustments.id
+Ref: journal_transactions.journal_id > journals.id
+Ref: opening_balance_details.opening_balance_id > opening_balances.id
+Ref: paid_invoices.customer_payment_id > customer_payments.id
+Ref: pos_checkout_details.pos_checkout_invoice_payment_id > pos_checkout_invoice_payments.id
+Ref: pos_checkout_kit_details.pos_checkout_detail_id > pos_checkout_details.id
+Ref: price_list_rules.price_list_id > price_lists.id
+Ref: pricing_adjustment_details.pricing_adjustment_id > pricing_adjustments.id
+Ref: product_modifier_units.modifier_id > product_modifiers.id
+Ref: product_options.product_group_id > product_groups.id
+Ref: product_variants.product_group_id > product_groups.id
+Ref: productgroups_link_modifiers.product_group_id > product_groups.id
+Ref: productgroups_link_modifiers.product_modifier_id > product_modifiers.id
+Ref: production_order_inputs.production_order_id > production_orders.id
+Ref: production_order_outputs.production_order_id > production_orders.id
+Ref: products_link_modifiers.product_id > products.id
+Ref: products_link_modifiers.product_modifier_id > product_modifiers.id
+Ref: purchase_order_details.purchase_order_id > purchase_orders.id
+Ref: quotation_details.quotation_id > quotations.id
+Ref: quotation_kit_details.quotation_detail_id > quotation_details.id
+Ref: recurring_bill_details.recurring_bill_id > recurring_bills.id
+Ref: role_modules.role_id > roles.id
+Ref: role_modules.module_id > modules.id
+Ref: sales_invoice_details.sales_invoice_id > sales_invoices.id
+Ref: sales_invoice_kit_details.sales_invoice_detail_id > sales_invoice_details.id
+Ref: sales_order_details.sales_order_id > sales_orders.id
+Ref: sales_order_kit_details.sales_order_detail_id > sales_order_details.id
+Ref: supplier_credit_details.supplier_credit_id > supplier_credits.id
+Ref: supplier_paid_bills.supplier_payment_id > supplier_payments.id
+Ref: transaction_number_series_modules.series_id > transaction_number_series.id
+Ref: transfer_order_details.transfer_order_id > transfer_orders.id
+Ref: working_schedule_details.working_schedule_id > working_schedules.id
